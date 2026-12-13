@@ -2,8 +2,8 @@ name: OCI Always-Free abet-vm2 Capacity Retry
 
 on:
   schedule:
-    # Runs every 10 minutes (2 spaced attempts/run = checks every ~5 min without hitting OCI 429).
-    - cron: '*/10 * * * *'
+    # Every 15 minutes with 4 spaced attempts/run (~every 3 min without hitting OCI 429).
+    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       check_only:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   retry-abet-vm2:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,5 +38,5 @@ jobs:
           if [ "${{ github.event.inputs.check_only }}" = "true" ]; then
             python -u abet_vm2_retry.py --check-only
           else
-            python -u abet_vm2_retry.py --attempts 2 --gap-seconds 90 --poll-timeout-seconds 150
+            python -u abet_vm2_retry.py --attempts 4 --gap-seconds 120 --poll-timeout-seconds 120
           fi
