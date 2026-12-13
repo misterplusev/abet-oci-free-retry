@@ -1,0 +1,42 @@
+name: OCI Always-Free abet-vm2 Capacity Retry
+
+on:
+  schedule:
+    # Runs every 10 minutes (2 spaced attempts/run = checks every ~5 min without hitting OCI 429).
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: 'Read-only auth + instance check (no apply)'
+        required: false
+        default: 'false'
+
+concurrency:
+  group: oci-abet-vm2-retry
+  cancel-in-progress: false
+
+jobs:
+  retry-abet-vm2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet cryptography
+      - name: Run Always-Free abet-vm2 Retry
+        env:
+          OCI_USER_OCID: ${{ secrets.OCI_USER_OCID }}
+          OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_REGION: us-sanjose-1
+          OCI_PRIVATE_KEY_PEM: ${{ secrets.OCI_PRIVATE_KEY_PEM }}
+          OCI_STACK_ID: ${{ secrets.OCI_STACK_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ "${{ github.event.inputs.check_only }}" = "true" ]; then
+            python -u abet_vm2_retry.py --check-only
+          else
+            python -u abet_vm2_retry.py --attempts 2 --gap-seconds 90 --poll-timeout-seconds 150
+          fi
