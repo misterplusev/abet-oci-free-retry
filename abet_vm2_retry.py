@@ -197,10 +197,24 @@ def main() -> int:
     ap.add_argument("--local-oci-config", action="store_true")
     ap.add_argument("--stack-id", default=os.environ.get("OCI_STACK_ID", DEFAULT_STACK_ID))
     ap.add_argument("--check-only", action="store_true")
+    ap.add_argument("--test-alert", action="store_true")
     ap.add_argument("--attempts", type=int, default=2)
     ap.add_argument("--gap-seconds", type=int, default=90)
     ap.add_argument("--poll-timeout-seconds", type=int, default=180)
     args = ap.parse_args()
+
+    if args.test_alert:
+        ts_now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        wh = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+        if not wh:
+            print("TEST_ALERT_FAILED: DISCORD_WEBHOOK_URL missing")
+            return 1
+        notify_discord(
+            f"[ABET-VM2 RETRY ALERT PROOF · {ts_now}] GitHub Actions -> Discord `#system-health` "
+            f"alert delivery verified! Always-Free 2 OCPU / 12 GB ARM A1 (`us-sanjose-1`) retry loop is live."
+        )
+        print("RESULT=TEST_ALERT_SENT_OK")
+        return 0
 
     auth = load_oci_auth(args.local_oci_config)
     instances = list_instances(auth)

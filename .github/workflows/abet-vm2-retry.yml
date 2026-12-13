@@ -10,6 +10,10 @@ on:
         description: 'Read-only auth + instance check (no apply)'
         required: false
         default: 'false'
+      test_alert:
+        description: 'Send one live Discord alert proof ping'
+        required: false
+        default: 'false'
 
 concurrency:
   group: oci-abet-vm2-retry
@@ -35,7 +39,9 @@ jobs:
           OCI_STACK_ID: ${{ secrets.OCI_STACK_ID }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          if [ "${{ github.event.inputs.check_only }}" = "true" ]; then
+          if [ "${{ github.event.inputs.test_alert }}" = "true" ]; then
+            python -u abet_vm2_retry.py --test-alert
+          elif [ "${{ github.event.inputs.check_only }}" = "true" ]; then
             python -u abet_vm2_retry.py --check-only
           else
             python -u abet_vm2_retry.py --attempts 2 --gap-seconds 240 --poll-timeout-seconds 120
