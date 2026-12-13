@@ -38,5 +38,5 @@ jobs:
           if [ "${{ github.event.inputs.check_only }}" = "true" ]; then
             python -u abet_vm2_retry.py --check-only
           else
-            python -u abet_vm2_retry.py --attempts 4 --gap-seconds 120 --poll-timeout-seconds 120
+            python -u abet_vm2_retry.py --attempts 2 --gap-seconds 240 --poll-timeout-seconds 120
           fi

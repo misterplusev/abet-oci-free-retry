@@ -165,12 +165,14 @@ def get_job(auth: dict[str, str], job_id: str) -> tuple[int, dict | str]:
 def get_job_logs_tail(auth: dict[str, str], job_id: str) -> str:
     host = f"resourcemanager.{auth['region']}.oraclecloud.com"
     code, data = oci_request(
-        auth, "GET", host, f"/20180917/jobs/{job_id}/logs?limit=25&sortOrder=DESC"
+        auth, "GET", host, f"/20180917/jobs/{job_id}/logs?limit=60&sortOrder=DESC"
     )
     if code != 200 or not isinstance(data, list):
         return f"(logs HTTP {code})"
     lines = [str(x.get("message", "")) for x in reversed(data) if isinstance(x, dict)]
-    return " | ".join(lines)[-600:]
+    err_lines = [l for l in lines if any(k in l.lower() for k in ("error:", "out of host capacity", "out of capacity", "apply complete"))]
+    picked = err_lines if err_lines else lines[-5:]
+    return " | ".join(picked)[-600:]
 
 
 def notify_discord(msg: str) -> None:
