@@ -2,8 +2,8 @@ name: OCI Always-Free abet-vm2 Capacity Retry
 
 on:
   schedule:
-    # Every 15 minutes with 4 spaced attempts/run (~every 3 min without hitting OCI 429).
-    - cron: '*/15 * * * *'
+    # Off-peak 15-min offset (avoids GitHub :00/:15/:30/:45 cron congestion); 2 spaced attempts/run.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       check_only:
